@@ -13,7 +13,6 @@ interface FormValues {
 	description: string;
 	steps: string;
 	photo?: FileList;
-	useDefaultPhoto?: boolean;
 }
 
 interface Props {
@@ -26,7 +25,6 @@ export default function EditRecipeForm({ recipe }: Props) {
 	const {
 		register,
 		handleSubmit,
-		setValue,
 		formState: { errors, isSubmitting },
 	} = useForm<FormValues>({
 		defaultValues: {
@@ -34,7 +32,6 @@ export default function EditRecipeForm({ recipe }: Props) {
 			title: recipe.title,
 			description: recipe.description,
 			steps: recipe.steps,
-			useDefaultPhoto: false,
 		},
 	});
 
@@ -46,10 +43,9 @@ export default function EditRecipeForm({ recipe }: Props) {
 			formData.append("description", data.description);
 			formData.append("steps", data.steps);
 
-			if (data.photo?.[0] && !data.useDefaultPhoto) {
+			// No new file means the server keeps the current photo
+			if (data.photo?.[0]) {
 				formData.append("photo", data.photo[0]);
-			} else {
-				formData.append("useDefaultPhoto", "true");
 			}
 
 			await editRecipe(formData);
@@ -105,17 +101,7 @@ export default function EditRecipeForm({ recipe }: Props) {
 					type="file"
 					accept="image/*"
 					{...register("photo", {
-						validate: (files) => {
-							const result = validateImageFile(
-								files?.[0] ?? null,
-							);
-							if (result !== true) {
-								setValue("useDefaultPhoto", true);
-								return result;
-							}
-							setValue("useDefaultPhoto", false);
-							return true;
-						},
+						validate: (files) => validateImageFile(files?.[0]),
 					})}
 				/>
 				{errors.photo && (
