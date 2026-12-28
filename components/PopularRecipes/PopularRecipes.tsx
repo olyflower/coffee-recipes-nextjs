@@ -12,7 +12,7 @@ export default async function PopularRecipes() {
 		<section className={styles.container}>
 			<h2 className={styles.title}>Popular recipes</h2>
 			{!recipes || recipes.length === 0 ? (
-				<p>There are currently no recipes availableв</p>
+				<p>There are currently no recipes available</p>
 			) : (
 				<div className={styles.cards}>
 					{recipes.map((recipe) => (
@@ -28,8 +28,8 @@ export default async function PopularRecipes() {
 									}
 									alt={recipe.title}
 									fill
+									sizes="(max-width: 727px) 100vw, (max-width: 1087px) 50vw, 360px"
 									className={styles.image}
-									priority
 								/>
 							</div>
 							<h3>{recipe.title}</h3>

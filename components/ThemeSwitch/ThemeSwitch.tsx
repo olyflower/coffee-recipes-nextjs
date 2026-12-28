@@ -1,17 +1,20 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import styles from "./ThemeSwitch.module.css";
 
-const ThemeSwitch = () => {
-	const [mounted, setMounted] = useState(false);
-	const { theme, setTheme } = useTheme();
+const subscribe = () => () => {};
 
-	useEffect(() => {
-		setMounted(true);
-	}, []);
+const ThemeSwitch = () => {
+	// False on the server and during hydration, true in the browser
+	const mounted = useSyncExternalStore(
+		subscribe,
+		() => true,
+		() => false,
+	);
+	const { theme, setTheme } = useTheme();
 
 	if (!mounted) {
 		return <div className={styles.placeholder} />;

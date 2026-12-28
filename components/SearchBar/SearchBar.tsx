@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import styles from "./SearchBar.module.css";
 
 export default function SearchBar() {
-	const router = useRouter();
-	const searchParams = useSearchParams();
-	const [query, setQuery] = useState(searchParams.get("search") || "");
+	const search = useSearchParams().get("search") || "";
 
-	useEffect(() => {
-		setQuery(searchParams.get("search") || "");
-	}, [searchParams]);
+	// The key resets the field whenever the search in the URL changes
+	return <SearchForm key={search} initialQuery={search} />;
+}
+
+function SearchForm({ initialQuery }: { initialQuery: string }) {
+	const router = useRouter();
+	const [query, setQuery] = useState(initialQuery);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
