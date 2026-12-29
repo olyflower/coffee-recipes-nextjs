@@ -15,4 +15,5 @@ export type CoffeeRecipe = {
 	createdAt: Date;
 	userId: number | null;
 	order: number | null;
+	layers?: unknown;
 };

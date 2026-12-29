@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import AddRecipeCheck from "@/components/AddRecipeCheck/AddRecipeCheck";
-import { getRecipes } from "../../lib/services/recipesService.server";
+import { getRecipes } from "@/lib/services/recipesService.server";
 import { CoffeeRecipe } from "@/lib/types";
 import styles from "./page.module.css";
 

@@ -62,12 +62,12 @@ export default function FavoriteButton({
 			) : isFavorite ? (
 				<>
 					<Trash2 size={18} />
-					<span>Remove favorite</span>
+					<span>Remove from favorites</span>
 				</>
 			) : (
 				<>
 					<Heart size={18} />
-					<span>Add favorite</span>
+					<span>Add to favorites</span>
 				</>
 			)}
 		</button>

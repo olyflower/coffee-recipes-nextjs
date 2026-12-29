@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/app/generated/prisma";
 import { cache } from "react";
 import { CoffeeRecipe } from "@/lib/types";
 
@@ -71,3 +72,23 @@ export const getRecipeBySlug = cache(async (slug: string) => {
 		where: { slug },
 	});
 });
+
+// Other recipes that have a glass to show
+export async function getSimilarRecipes(
+	recipeId: number,
+	limit = 3,
+): Promise<CoffeeRecipe[]> {
+	try {
+		return await prisma.coffeeRecipe.findMany({
+			where: {
+				id: { not: recipeId },
+				layers: { not: Prisma.DbNull },
+			},
+			orderBy: { id: "asc" },
+			take: limit,
+		});
+	} catch (error) {
+		console.error("Failed to fetch similar recipes:", error);
+		return [];
+	}
+}

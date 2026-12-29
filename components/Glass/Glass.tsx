@@ -3,7 +3,7 @@ import styles from "./Glass.module.css";
 
 type GlassProps = {
 	layers: Layer[];
-	size?: "medium" | "large";
+	size?: "small" | "medium" | "large";
 	showLabels?: boolean;
 };
 

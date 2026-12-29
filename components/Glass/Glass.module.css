@@ -2,6 +2,12 @@
 	display: flex;
 	align-items: flex-start;
 }
+.small {
+	--glass-width: 82px;
+	--glass-height: 168px;
+	--glass-wall: 5px;
+	--glass-bottom: 12px;
+}
 
 .medium {
 	--glass-width: 122px;
@@ -68,6 +74,16 @@
 	width: 28px;
 	height: 3px;
 	background-color: var(--color-text);
+}
+
+/* The large glass and its labels have to fit on a phone */
+@media (max-width: 860px) {
+	.large {
+		--glass-width: 134px;
+		--glass-height: 302px;
+		--glass-wall: 8px;
+		--glass-bottom: 18px;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
