@@ -19,33 +19,19 @@ export async function isFavorite(userId: number, recipeId: number) {
 }
 
 export async function addFavorite(userId: number, recipeId: number) {
-	try {
-		return await prisma.favorite.create({
-			data: {
-				userId,
-				recipeId,
-			},
-		});
-	} catch (error) {
-		console.error("Failed to add favorite:", error);
-		return null;
-	}
+	// Adding the same recipe twice is fine: the existing row stays as is
+	await prisma.favorite.upsert({
+		where: { userId_recipeId: { userId, recipeId } },
+		create: { userId, recipeId },
+		update: {},
+	});
 }
 
 export async function removeFavorite(userId: number, recipeId: number) {
-	try {
-		return await prisma.favorite.delete({
-			where: {
-				userId_recipeId: {
-					userId,
-					recipeId,
-				},
-			},
-		});
-	} catch (error) {
-		console.error("Failed to remove favorite:", error);
-		return null;
-	}
+	// Unlike delete, deleteMany does not fail if the row is already gone
+	await prisma.favorite.deleteMany({
+		where: { userId, recipeId },
+	});
 }
 
 export async function getUserFavorites(userId: number) {

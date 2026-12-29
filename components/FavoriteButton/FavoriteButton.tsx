@@ -43,6 +43,7 @@ export default function FavoriteButton({
 			setIsFavorite((prev) => !prev);
 		} catch (error) {
 			console.error(error);
+			toast.error("Something went wrong");
 		} finally {
 			setLoading(false);
 		}

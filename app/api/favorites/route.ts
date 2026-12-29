@@ -1,42 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/services/authService";
+import { getRecipeById } from "@/lib/services/recipesService.server";
 import {
 	addFavorite,
 	removeFavorite,
 } from "@/lib/services/favoritesService.server";
 
+async function readRecipeId(req: NextRequest) {
+	// Broken JSON is treated the same as a missing id
+	const body = await req.json().catch(() => null);
+	const recipeId = Number(body?.recipeId);
+
+	return Number.isInteger(recipeId) && recipeId > 0 ? recipeId : null;
+}
+
 export async function POST(req: NextRequest) {
 	try {
-		const session = await getServerSession(authOptions);
-
+		const session = await getSession();
 		if (!session?.user?.id) {
 			return NextResponse.json(
-				{ error: "Unauthorized" },
+				{ message: "Unauthorized" },
 				{ status: 401 },
 			);
 		}
 
-		const body = await req.json();
-
-		const recipeId = Number(body.recipeId);
-
+		const recipeId = await readRecipeId(req);
 		if (!recipeId) {
 			return NextResponse.json(
-				{ error: "Recipe id is required" },
+				{ message: "Invalid recipe id" },
 				{ status: 400 },
 			);
 		}
 
-		const favorite = await addFavorite(Number(session.user.id), recipeId);
+		if (!(await getRecipeById(recipeId))) {
+			return NextResponse.json(
+				{ message: "Recipe not found" },
+				{ status: 404 },
+			);
+		}
 
-		return NextResponse.json(favorite);
+		await addFavorite(Number(session.user.id), recipeId);
+
+		return NextResponse.json({ isFavorite: true });
 	} catch (error) {
 		console.error("Failed to add favorite:", error);
-
 		return NextResponse.json(
-			{ error: "Internal server error" },
+			{ message: "Internal Server Error" },
 			{ status: 500 },
 		);
 	}
@@ -44,37 +53,29 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
 	try {
-		const session = await getServerSession(authOptions);
-
+		const session = await getSession();
 		if (!session?.user?.id) {
 			return NextResponse.json(
-				{ error: "Unauthorized" },
+				{ message: "Unauthorized" },
 				{ status: 401 },
 			);
 		}
 
-		const body = await req.json();
-
-		const recipeId = Number(body.recipeId);
-
+		const recipeId = await readRecipeId(req);
 		if (!recipeId) {
 			return NextResponse.json(
-				{ error: "Recipe id is required" },
+				{ message: "Invalid recipe id" },
 				{ status: 400 },
 			);
 		}
 
-		const deletedFavorite = await removeFavorite(
-			Number(session.user.id),
-			recipeId,
-		);
+		await removeFavorite(Number(session.user.id), recipeId);
 
-		return NextResponse.json(deletedFavorite);
+		return NextResponse.json({ isFavorite: false });
 	} catch (error) {
 		console.error("Failed to remove favorite:", error);
-
 		return NextResponse.json(
-			{ error: "Internal server error" },
+			{ message: "Internal Server Error" },
 			{ status: 500 },
 		);
 	}
