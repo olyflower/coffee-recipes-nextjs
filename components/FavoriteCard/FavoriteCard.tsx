@@ -1,29 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Trash2 } from "lucide-react";
-
-import styles from "@/app/favorites/page.module.css";
+import RecipeCard from "@/components/RecipeCard/RecipeCard";
+import { CoffeeRecipe } from "@/lib/types";
+import styles from "./FavoriteCard.module.css";
 
 type FavoriteCardProps = {
-	favorite: {
-		id: number;
-		recipe: {
-			id: number;
-			title: string;
-			slug: string;
-			photoUrl: string | null;
-		};
-	};
+	recipe: Pick<
+		CoffeeRecipe,
+		"id" | "title" | "slug" | "description" | "photoUrl"
+	>;
 };
 
-export default function FavoriteCard({ favorite }: FavoriteCardProps) {
+export default function FavoriteCard({ recipe }: FavoriteCardProps) {
 	const [isRemoving, setIsRemoving] = useState(false);
-
 	const router = useRouter();
 
 	async function handleRemove() {
@@ -35,9 +27,7 @@ export default function FavoriteCard({ favorite }: FavoriteCardProps) {
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({
-					recipeId: favorite.recipe.id,
-				}),
+				body: JSON.stringify({ recipeId: recipe.id }),
 			});
 
 			if (!response.ok) {
@@ -45,11 +35,9 @@ export default function FavoriteCard({ favorite }: FavoriteCardProps) {
 			}
 
 			router.refresh();
-
 			toast.success("Removed from favorites");
 		} catch (error) {
 			console.error(error);
-
 			toast.error("Something went wrong");
 		} finally {
 			setIsRemoving(false);
@@ -57,35 +45,17 @@ export default function FavoriteCard({ favorite }: FavoriteCardProps) {
 	}
 
 	return (
-		<li className={styles.card}>
+		<li>
+			<RecipeCard recipe={recipe} />
 			<button
+				type="button"
 				onClick={handleRemove}
 				disabled={isRemoving}
-				className={styles.removeBtn}
+				className={styles.remove}
+				aria-label={`Remove ${recipe.title} from favorites`}
 			>
-				<Trash2 size={18} />
+				{isRemoving ? "Removing..." : "Remove"}
 			</button>
-
-			<div className={styles.content}>
-				<div className={styles.imageWrapper}>
-					<Image
-						src={favorite.recipe.photoUrl || "/images/default.jpg"}
-						alt={favorite.recipe.title}
-						fill
-						className={styles.image}
-						sizes="80px"
-					/>
-				</div>
-
-				<div>
-					<Link
-						href={`/recipes/${favorite.recipe.slug}`}
-						className={styles.link}
-					>
-						{favorite.recipe.title}
-					</Link>
-				</div>
-			</div>
 		</li>
 	);
 }

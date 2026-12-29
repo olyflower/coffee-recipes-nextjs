@@ -1,6 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
 import { getLatestRecipes } from "@/lib/services/recipesService.server";
+import RecipeCard, { RecipeGrid } from "@/components/RecipeCard/RecipeCard";
 import styles from "./LatestRecipes.module.css";
 
 export default async function LatestRecipes() {
@@ -12,30 +11,13 @@ export default async function LatestRecipes() {
 		<section className={styles.section}>
 			<div className={styles.container}>
 				<h2>Latest recipes</h2>
-				<div className={styles.cards}>
+				<RecipeGrid>
 					{recipes.map((recipe) => (
-						<Link
-							key={recipe.id}
-							href={`/recipes/${recipe.slug}`}
-							className={styles.card}
-						>
-							<div className={styles.photo}>
-								<Image
-									src={
-										recipe.photoUrl || "/images/default.jpg"
-									}
-									alt=""
-									fill
-									sizes="(max-width: 860px) 112px, 360px"
-								/>
-							</div>
-							<div>
-								<h3>{recipe.title}</h3>
-								<p>{recipe.description}</p>
-							</div>
-						</Link>
+						<li key={recipe.id}>
+							<RecipeCard recipe={recipe} heading="h3" />
+						</li>
 					))}
-				</div>
+				</RecipeGrid>
 			</div>
 		</section>
 	);

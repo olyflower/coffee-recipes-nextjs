@@ -42,7 +42,8 @@ export async function getRecipes(
 				where: whereCondition,
 				skip: skip,
 				take: limit,
-				orderBy: { order: "asc" },
+				// Recipes without an order go last; the id keeps them in place
+				orderBy: [{ order: "asc" }, { id: "asc" }],
 			}),
 			prisma.coffeeRecipe.count({
 				where: whereCondition,

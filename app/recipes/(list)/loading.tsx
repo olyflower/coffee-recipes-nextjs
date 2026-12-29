@@ -1,25 +1,21 @@
+import PageLayout from "@/components/PageLayout/PageLayout";
+import { RecipeGrid } from "@/components/RecipeCard/RecipeCard";
 import styles from "./loading.module.css";
 
 export default function Loading() {
-	const skeletonArray = Array.from({ length: 6 });
-
 	return (
-		<main className={styles.container}>
-			<div className={styles.titleSkeleton} />
-
-			<div className={styles.grid}>
-				{skeletonArray.map((_, i) => (
-					<div key={i} className={styles.skeletonCard}>
-						<div className={styles.skeletonWrapper}>
-							<div className={styles.shimmer} />
+		<PageLayout title="Coffee recipes">
+			<RecipeGrid>
+				{Array.from({ length: 6 }, (_, index) => (
+					<li key={index} className={styles.card}>
+						<div className={styles.photo} />
+						<div className={styles.lines}>
+							<div className={styles.title} />
+							<div className={styles.text} />
 						</div>
-
-						<div className={`${styles.line} ${styles.titleLine}`} />
-						<div className={`${styles.line} ${styles.descLine}`} />
-						<div className={`${styles.line} ${styles.shortLine}`} />
-					</div>
+					</li>
 				))}
-			</div>
-		</main>
+			</RecipeGrid>
+		</PageLayout>
 	);
 }

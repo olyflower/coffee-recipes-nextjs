@@ -30,6 +30,11 @@
 	opacity: 1;
 }
 
+/* The whole box already shows the focus */
+.searchBox .input:focus-visible {
+	outline: none;
+}
+
 .button {
 	display: flex;
 	align-items: center;

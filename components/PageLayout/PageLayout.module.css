@@ -1,0 +1,40 @@
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px 48px;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 48px 32px;
+}
+
+.top h1 {
+	min-width: 0;
+	margin: 0;
+	font-size: clamp(2.75rem, 6vw, 4.5rem);
+	line-height: 1;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+
+.content {
+	min-height: 60vh;
+	background-color: var(--color-surface);
+}
+
+.container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 64px 32px 80px;
+}
+
+@media (max-width: 860px) {
+	.top {
+		padding: 24px 20px 32px;
+	}
+
+	.container {
+		padding: 32px 20px 48px;
+	}
+}

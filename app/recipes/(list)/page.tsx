@@ -1,10 +1,9 @@
-export const dynamic = "force-dynamic";
-import { Metadata } from "next";
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
 import AddRecipeCheck from "@/components/AddRecipeCheck/AddRecipeCheck";
+import PageLayout from "@/components/PageLayout/PageLayout";
+import RecipeCard, { RecipeGrid } from "@/components/RecipeCard/RecipeCard";
 import { getRecipes } from "@/lib/services/recipesService.server";
-import { CoffeeRecipe } from "@/lib/types";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -15,113 +14,82 @@ export const metadata: Metadata = {
 	},
 };
 
-export default async function Recipes({
-	searchParams,
-}: {
+const RECIPES_PER_PAGE = 6;
+
+type PageProps = {
 	searchParams: Promise<{ page?: string; search?: string }>;
-}) {
-	const resolvedParams = await searchParams;
-	const currentPage = Number(resolvedParams?.page) || 1;
-	const searchQuery = resolvedParams?.search || "";
-	const limit = 6;
+};
 
-	let recipes: CoffeeRecipe[] = [];
-	let total = 0;
+export default async function RecipesPage({ searchParams }: PageProps) {
+	const { page, search = "" } = await searchParams;
 
-	try {
-		const data = await getRecipes(currentPage, limit, searchQuery);
-		recipes = data.recipes;
-		total = data.total;
-	} catch (error) {
-		console.error("Failed to fetch recipes:", error);
-	}
+	// "abc", "-1" and "1.5" become a normal page number
+	const currentPage = Math.max(1, Math.floor(Number(page)) || 1);
 
-	const totalPages = Math.ceil(total / limit);
+	const { recipes, total } = await getRecipes(
+		currentPage,
+		RECIPES_PER_PAGE,
+		search,
+	);
+	const totalPages = Math.ceil(total / RECIPES_PER_PAGE);
 
-	const createPageURL = (pageNumber: number) => {
+	// Every page link keeps the search
+	const getPageUrl = (pageNumber: number) => {
 		const params = new URLSearchParams();
-		params.set("page", pageNumber.toString());
-		if (searchQuery) params.set("search", searchQuery);
-		return `?${params.toString()}`;
+		if (search) params.set("search", search);
+		params.set("page", String(pageNumber));
+		return `/recipes?${params}`;
 	};
 
 	return (
-		<main className={styles.container}>
-			<h1 className={styles.title}>
-				{searchQuery
-					? `Results for "${searchQuery}"`
-					: "Coffee recipes"}
-			</h1>
-
+		<PageLayout
+			title={search ? `Results for “${search}”` : "Coffee recipes"}
+			action={<AddRecipeCheck />}
+		>
 			{recipes.length === 0 ? (
-				<p className={styles.title}>
-					There are currently no recipes available
-				</p>
+				<div className={styles.empty}>
+					<p>
+						{search && total === 0
+							? "Nothing found. Try another name, for example latte or mocha."
+							: "There are no recipes on this page."}
+					</p>
+					<Link href="/recipes" className="btnPrimary">
+						See all recipes
+					</Link>
+				</div>
 			) : (
-				<>
-					<div className={styles.recipes}>
-						{recipes.map((recipe) => (
-							<Link
-								key={recipe.id}
-								href={`/recipes/${recipe.slug}`}
-								className={styles.card}
-							>
-								<div className={styles.wrapper}>
-									<Image
-										src={
-											recipe.photoUrl ||
-											"/images/default.jpg"
-										}
-										alt={recipe.title}
-										fill
-										sizes="(max-width:480px) 80vw, (max-width:768px) 50vw, 300px"
-										className={styles.image}
-									/>
-								</div>
-
-								<h2>{recipe.title}</h2>
-								<p>{recipe.description}</p>
-							</Link>
-						))}
-					</div>
-					{totalPages > 1 && (
-						<div className={styles.pagination}>
-							{currentPage > 1 ? (
-								<Link
-									href={createPageURL(currentPage - 1)}
-									className="btnPrimary"
-								>
-									← Previous
-								</Link>
-							) : (
-								<span className="btnPrimary disabled">
-									← Previous
-								</span>
-							)}
-
-							<span className={styles.pageInfo}>
-								Page <strong>{currentPage}</strong> of{" "}
-								{totalPages}
-							</span>
-
-							{currentPage < totalPages ? (
-								<Link
-									href={`?page=${currentPage + 1}`}
-									className="btnPrimary"
-								>
-									Next →
-								</Link>
-							) : (
-								<span className="btnPrimary disabled">
-									Next →
-								</span>
-							)}
-						</div>
-					)}
-				</>
+				<RecipeGrid>
+					{recipes.map((recipe) => (
+						<li key={recipe.id}>
+							<RecipeCard recipe={recipe} />
+						</li>
+					))}
+				</RecipeGrid>
 			)}
 
-			<AddRecipeCheck />
-		</main>
+			{recipes.length > 0 && totalPages > 1 && (
+				<nav className={styles.pagination} aria-label="Pages">
+					{currentPage > 1 && (
+						<Link
+							href={getPageUrl(currentPage - 1)}
+							className={`btnPrimary ${styles.previous}`}
+						>
+							Previous
+						</Link>
+					)}
+					<span className={styles.pageInfo}>
+						Page {currentPage} of {totalPages}
+					</span>
+					{currentPage < totalPages && (
+						<Link
+							href={getPageUrl(currentPage + 1)}
+							className={`btnPrimary ${styles.next}`}
+						>
+							Next
+						</Link>
+					)}
+				</nav>
+			)}
+		</PageLayout>
 	);
 }

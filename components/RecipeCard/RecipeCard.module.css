@@ -1,0 +1,74 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 48px 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card {
+	display: block;
+}
+
+.photo {
+	position: relative;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+.photo img {
+	object-fit: cover;
+}
+
+.title {
+	margin: 20px 0 6px;
+	font-size: 1.75rem;
+}
+
+.card:hover .title {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+}
+
+.description {
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	color: var(--color-text-muted);
+	font-size: 1.1rem;
+	line-height: 1.5;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+
+/* On a phone: a small photo on the left, the text on the right */
+@media (max-width: 860px) {
+	.grid {
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+
+	.card {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.photo {
+		flex: none;
+		width: 112px;
+	}
+
+	.title {
+		margin: 0 0 4px;
+		font-size: 1.4rem;
+	}
+
+	.description {
+		font-size: 1rem;
+		line-height: 1.4;
+		-webkit-line-clamp: 2;
+	}
+}
