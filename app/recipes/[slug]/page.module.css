@@ -63,7 +63,7 @@
 }
 
 .howTo {
-	border-top: 10px solid var(--color-panel);
+	border-top: 24px solid var(--color-panel);
 	background-color: var(--color-surface);
 }
 
