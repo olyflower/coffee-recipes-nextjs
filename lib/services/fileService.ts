@@ -1,12 +1,11 @@
+import { randomUUID } from "node:crypto";
 import {
 	S3Client,
 	PutObjectCommand,
 	DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
-import {
-	MAX_FILE_SIZE,
-	ALLOWED_IMAGE_EXTENSIONS,
-} from "@/lib/constants/constants";
+import { MAX_FILE_SIZE } from "@/lib/constants/constants";
+import { detectImageType } from "@/lib/validators/imageType";
 
 const region = process.env.AWS_REGION;
 const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
@@ -22,44 +21,35 @@ const s3 = new S3Client({
 	credentials: { accessKeyId, secretAccessKey },
 });
 
-type FileLike = {
-	arrayBuffer: () => Promise<ArrayBuffer>;
-	name: string;
-	type: string;
-	size: number;
-};
-
-export async function uploadFileToS3(file: FileLike): Promise<string> {
+export async function uploadFileToS3(file: File): Promise<string> {
 	try {
 		if (file.size > MAX_FILE_SIZE) {
 			throw new Error(
 				`File is too large. Max size: ${Math.round(
-					MAX_FILE_SIZE / 1024
-				)} KB.`
+					MAX_FILE_SIZE / 1024,
+				)} KB.`,
 			);
 		}
-		const originalName = file.name || "file.jpg";
-		const extension = originalName.includes(".")
-			? originalName.split(".").pop()?.toLowerCase() ?? "jpg"
-			: "jpg";
-
-		if (!ALLOWED_IMAGE_EXTENSIONS.includes(extension)) {
-			throw new Error(
-				`Invalid file type. Allowed types: ${ALLOWED_IMAGE_EXTENSIONS.join(
-					", "
-				)}`
-			);
-		}
-		const fileName = `${Date.now()}_${originalName.replace(/\s+/g, "_")}`;
 
 		const buffer = Buffer.from(await file.arrayBuffer());
-		const command = new PutObjectCommand({
-			Bucket: bucketName,
-			Key: fileName,
-			Body: buffer,
-			ContentType: file.type || `image/${extension}`,
-		});
-		await s3.send(command);
+
+		// Trust the file content, not the name or type sent by the browser
+		const imageType = detectImageType(buffer);
+		if (!imageType) {
+			throw new Error("The file is not a valid JPG or PNG image");
+		}
+
+		const fileName = `${randomUUID()}.${imageType.extension}`;
+
+		await s3.send(
+			new PutObjectCommand({
+				Bucket: bucketName,
+				Key: fileName,
+				Body: buffer,
+				ContentType: imageType.contentType,
+			}),
+		);
+
 		return `https://${bucketName}.s3.${region}.amazonaws.com/${fileName}`;
 	} catch (error) {
 		console.error("Failed to upload file to S3:", error);
@@ -80,11 +70,8 @@ export function getS3KeyFromUrl(url: string): string | null {
 		return null;
 	}
 	try {
-		const u = new URL(url);
-		const key = u.pathname.startsWith("/")
-			? u.pathname.slice(1)
-			: u.pathname;
-		return key || null;
+		// Old file names may contain encoded characters, e.g. Cyrillic
+		return decodeURIComponent(new URL(url).pathname.slice(1)) || null;
 	} catch (err) {
 		console.error("Invalid key for getS3KeyFromUrl:", url, err);
 		return null;
