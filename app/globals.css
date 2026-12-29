@@ -1,39 +1,47 @@
+/* Light theme */
 :root {
-	--color-background: #faf9f6;
-	--color-background-soft: #f4f1ea;
-	--color-text: #2c1810;
-	--color-text-muted: #6b5a54;
+	--color-background: #d5e4ec;
+	--color-background-soft: #ffffff;
+	--color-text: #12303f;
+	--color-text-muted: #3f5a67;
 
-	--color-accent: #ed932d;
-	--color-accent-hover: #d67f1b;
+	/* Buttons, links and icons. The text on top of them is --color-white */
+	--color-accent: #12303f;
+	--color-accent-hover: #1b4356;
+	--color-white: #f1f6f9;
 
-	--color-white: #ffffff;
-	--color-error: #d62700;
+	--color-highlight: #f2b263;
+	--color-border: #b4cbd7;
+	--color-error: #b3261e;
 
-	--shadow-soft: 0 4px 20px rgba(44, 24, 16, 0.08);
-	--shadow-medium: 0 8px 30px rgba(44, 24, 16, 0.12);
+	--shadow-soft: none;
+	--shadow-medium: 0 8px 24px rgba(18, 48, 63, 0.12);
 
-	--font-heading: var(--font-playfair), serif;
-	--font-body: var(--font-montserrat), sans-serif;
+	--font-heading: var(--font-gabarito), sans-serif;
+	--font-body: var(--font-gabarito), sans-serif;
 
-	--color-skeleton-base: #e9e5db;
-	--color-skeleton-shimmer: #f4f1ea;
+	--color-skeleton-base: #c3d6e0;
+	--color-skeleton-shimmer: #e3edf2;
 }
 
+/* Dark theme: the same names, other colors */
 [data-theme="dark"] {
-	--color-background: #1d1814;
-	--color-background-soft: #070606;
-	--color-text: #ddd8cc;
-	--color-text-muted: #a69893;
+	--color-background: #0f2a37;
+	--color-background-soft: #1b4356;
+	--color-text: #e6f0f5;
+	--color-text-muted: #a9c1cc;
 
-	--color-white: #2c1810;
-	--color-error: #911e04;
+	--color-accent: #f2b263;
+	--color-accent-hover: #f7c588;
+	--color-white: #0f2a37;
 
-	--shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.4);
-	--shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.6);
+	--color-border: #35606f;
+	--color-error: #ffa599;
 
-	--color-skeleton-base: #332b26;
-	--color-skeleton-shimmer: #3d342e;
+	--shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.3);
+
+	--color-skeleton-base: #1b4356;
+	--color-skeleton-shimmer: #27566b;
 }
 
 * {
@@ -73,8 +81,6 @@ h4 {
 button {
 	font-family: var(--font-body);
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
 }
 
 main {
@@ -90,30 +96,22 @@ main {
 
 .btnPrimary {
 	display: inline-block;
+	padding: 16px 28px;
+	border: none;
+	border-radius: 8px;
 	background-color: var(--color-accent);
 	color: var(--color-white);
-	padding: 18px 44px;
-	border-radius: 100px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	text-decoration: none;
-	text-align: center;
-	border: 1px solid rgba(44, 24, 16, 0.05);
-	cursor: pointer;
-	transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-	box-shadow: var(--shadow-medium);
 	font-family: var(--font-body);
+	font-size: 1.1rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
 }
 
 .btnPrimary:hover {
 	background-color: var(--color-accent-hover);
-	transform: translateY(-3px) scale(1.02);
-	box-shadow: 0 10px 25px rgba(237, 147, 45, 0.4);
-}
-
-.btnPrimary:active {
-	transform: translateY(-1px);
 }
 
 .btnPrimary:disabled,
@@ -121,16 +119,17 @@ main {
 	background-color: var(--color-background-soft);
 	color: var(--color-text-muted);
 	cursor: not-allowed;
-	transform: none;
-	box-shadow: none;
-	border: 1px solid rgba(44, 24, 16, 0.1);
+}
+
+/* Shows keyboard users which element is active */
+:focus-visible {
+	outline: 3px solid var(--color-accent);
+	outline-offset: 3px;
 }
 
 @media (max-width: 480px) {
 	.btnPrimary {
-		padding: 12px 20px;
-		min-width: 140px;
-		font-size: 0.8rem;
-		letter-spacing: 0.05em;
+		padding: 14px 20px;
+		font-size: 1rem;
 	}
 }

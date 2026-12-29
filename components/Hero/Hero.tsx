@@ -11,7 +11,6 @@ export default async function Hero() {
 					src={heroImage}
 					alt="Coffee background"
 					fill
-					priority
 					placeholder="blur"
 					className={styles.bgImage}
 				/>

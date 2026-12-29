@@ -1,22 +1,15 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Playfair_Display, Montserrat } from "next/font/google";
+import { Gabarito } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Footer from "@/components/Footer/Footer";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const gabarito = Gabarito({
 	subsets: ["latin"],
-	variable: "--font-playfair",
-	weight: ["400", "700", "800"],
-});
-
-const montserrat = Montserrat({
-	subsets: ["latin"],
-	variable: "--font-montserrat",
-	weight: ["300", "400", "500", "700"],
+	variable: "--font-gabarito",
 });
 
 export const metadata: Metadata = {
@@ -55,17 +48,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-	themeColor: "#ed932d",
+	themeColor: "#d5e4ec",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
-		<html
-			lang="en"
-			className={`${playfair.variable} ${montserrat.variable}`}
-			suppressHydrationWarning
-		>
-			<body className={montserrat.className}>
+		<html lang="en" className={gabarito.variable} suppressHydrationWarning>
+			<body className={gabarito.className}>
 				<ThemeProvider>
 					<SessionProviderWrapper>
 						<Toaster
