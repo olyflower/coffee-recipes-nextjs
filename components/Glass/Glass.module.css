@@ -1,0 +1,77 @@
+.wrapper {
+	display: flex;
+	align-items: flex-start;
+}
+
+.medium {
+	--glass-width: 122px;
+	--glass-height: 284px;
+	--glass-wall: 7px;
+	--glass-bottom: 16px;
+}
+
+.large {
+	--glass-width: 200px;
+	--glass-height: 456px;
+	--glass-wall: 10px;
+	--glass-bottom: 24px;
+}
+
+.glass,
+.labels {
+	display: flex;
+	flex-direction: column;
+	/* Coffee fills the glass from the bottom */
+	justify-content: flex-end;
+	height: var(--glass-height);
+}
+
+.glass {
+	flex: none;
+	/* The size is for the inside; the walls are added around it */
+	box-sizing: content-box;
+	width: var(--glass-width);
+	overflow: hidden;
+	border: var(--glass-wall) solid var(--color-glass);
+	border-top: none;
+	border-bottom-width: var(--glass-bottom);
+	border-radius: 0 0 28px 28px;
+	background-color: rgba(255, 255, 255, 0.2);
+}
+
+.layer {
+	flex: none;
+	transition: height 0.3s ease;
+}
+
+.labels {
+	flex: 1;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.labels li {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 1.2rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* The line between a layer and its name */
+.labels li::before {
+	content: "";
+	flex: none;
+	width: 28px;
+	height: 3px;
+	background-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.layer {
+		transition: none;
+	}
+}

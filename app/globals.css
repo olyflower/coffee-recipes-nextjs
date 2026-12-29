@@ -11,6 +11,15 @@
 	--color-white: #f1f6f9;
 
 	--color-highlight: #f2b263;
+	--color-glass: #ffffff;
+	--color-panel: #12303f;
+
+	/* What is inside the glass: the same in both themes */
+	--layer-espresso: #4a2110;
+	--layer-crema: #c9742a;
+	--layer-water: #8a4a24;
+	--layer-milk: #f3dcc0;
+	--layer-foam: #ffffff;
 	--color-border: #b4cbd7;
 	--color-error: #b3261e;
 
@@ -34,6 +43,8 @@
 	--color-accent: #f2b263;
 	--color-accent-hover: #f7c588;
 	--color-white: #0f2a37;
+	--color-glass: #c4d8e2;
+	--color-panel: #1b4356;
 
 	--color-border: #35606f;
 	--color-error: #ffa599;
