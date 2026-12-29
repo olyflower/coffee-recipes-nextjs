@@ -6,6 +6,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { MAX_FILE_SIZE } from "@/lib/constants/constants";
 import { detectImageType } from "@/lib/validators/imageType";
+import { ValidationError } from "@/lib/validators/inputValidator";
 
 const region = process.env.AWS_REGION;
 const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
@@ -36,7 +37,9 @@ export async function uploadFileToS3(file: File): Promise<string> {
 		// Trust the file content, not the name or type sent by the browser
 		const imageType = detectImageType(buffer);
 		if (!imageType) {
-			throw new Error("The file is not a valid JPG or PNG image");
+			throw new ValidationError(
+				"The file is not a valid JPG or PNG image",
+			);
 		}
 
 		const fileName = `${randomUUID()}.${imageType.extension}`;

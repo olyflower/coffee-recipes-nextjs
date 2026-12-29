@@ -2,75 +2,59 @@ import { NextRequest, NextResponse } from "next/server";
 import slugify from "slugify";
 import { getCurrentUser } from "@/lib/services/authService";
 import {
-	validateField,
-	validateImageFile,
+	parseRecipeForm,
+	ValidationError,
 } from "@/lib/validators/inputValidator";
 import { uploadFileToS3 } from "@/lib/services/fileService";
 import { prisma } from "@/lib/prisma";
-import { ALLOWED_IMAGE_EXTENSIONS } from "@/lib/constants/constants";
 
 export async function POST(req: NextRequest) {
 	try {
 		const user = await getCurrentUser();
 		if (!user) {
 			return NextResponse.json(
-				{ success: false, message: "User not authenticated" },
+				{ message: "User not authenticated" },
 				{ status: 401 },
 			);
 		}
 
-		const formData = await req.formData();
-		const title = formData.get("title") as string | null;
-		const description = formData.get("description") as string | null;
-		const steps = formData.get("steps") as string | null;
-		const file = formData.get("photo") as File | null;
+		const { title, description, steps, photo } = parseRecipeForm(
+			await req.formData(),
+		);
 
-		validateField(title, description, steps);
+		const photoUrl = photo
+			? await uploadFileToS3(photo)
+			: "/images/default.jpg";
 
-		const fileValidationResult = validateImageFile(file);
-		if (fileValidationResult !== true) {
-			throw new Error(fileValidationResult);
-		}
+		// A title with only symbols or emoji gives an empty slug
+		const baseSlug =
+			slugify(title, { lower: true, strict: true }) || "recipe";
+		const slug = `${baseSlug}-${Math.random().toString(36).substring(2, 7)}`;
 
-		let photoUrl: string;
-		if (file && file.size > 0) {
-			const originalName = file.name || "";
-			const extension = originalName.split(".").pop()?.toLowerCase();
-
-			if (extension && ALLOWED_IMAGE_EXTENSIONS.includes(extension)) {
-				photoUrl = await uploadFileToS3(file);
-			} else {
-				photoUrl = "/images/default.jpg";
-			}
-		} else {
-			photoUrl = "/images/default.jpg";
-		}
-
-		const baseSlug = slugify(title || "recipe", {
-			lower: true,
-			strict: true,
-		});
-		const uniqueSlug = `${baseSlug}-${Math.random().toString(36).substring(2, 7)}`;
-
-		const newRecipe = await prisma.coffeeRecipe.create({
+		const recipe = await prisma.coffeeRecipe.create({
 			data: {
-				title: title as string,
-				slug: uniqueSlug,
-				description: description as string,
-				steps: steps as string,
+				title,
+				slug,
+				description,
+				steps,
 				photoUrl,
 				userId: user.id,
 			},
 		});
 
-		return NextResponse.json({ success: true, recipe: newRecipe });
-	} catch (error: unknown) {
-		if (error instanceof Error) {
-			console.error("add-recipe error:", error);
+		return NextResponse.json(recipe, { status: 201 });
+	} catch (error) {
+		if (error instanceof ValidationError) {
 			return NextResponse.json(
-				{ success: false, message: error.message },
-				{ status: 500 },
+				{ message: error.message },
+				{ status: 400 },
 			);
 		}
+
+		console.error("Failed to add recipe:", error);
+		return NextResponse.json(
+			{ message: "Internal Server Error" },
+			{ status: 500 },
+		);
 	}
 }
