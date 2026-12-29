@@ -1,31 +1,35 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import PageLayout from "@/components/PageLayout/PageLayout";
+import RecipeForm from "@/components/RecipeForm/RecipeForm";
 import { getSession } from "@/lib/services/authService";
 import { getRecipeById } from "@/lib/services/recipesService.server";
-import EditRecipeForm from "@/components/EditRecipeForm/EditRecipeForm";
-import styles from "@/components/EditRecipeForm/EditRecipeForm.module.css";
 
-export default async function EditRecipePage({
-	params,
-}: {
+export const metadata: Metadata = {
+	title: "Edit recipe | Coffee Recipes",
+	robots: { index: false },
+};
+
+type PageProps = {
 	params: Promise<{ id: string }>;
-}) {
-	const { id } = await params;
-	const session = await getSession();
-	const recipe = await getRecipeById(Number(id));
+};
 
+export default async function EditRecipePage({ params }: PageProps) {
+	// Check the rights first, and only then read the database
+	const session = await getSession();
 	if (!session?.user?.isAdmin) {
 		redirect("/");
 	}
 
+	const { id } = await params;
+	const recipe = await getRecipeById(Number(id));
+	if (!recipe) {
+		notFound();
+	}
+
 	return (
-		<main style={{ padding: "40px 15px" }}>
-			{recipe ? (
-				<EditRecipeForm recipe={recipe} />
-			) : (
-				<div className={styles.form}>
-					<h1 className={styles.title}>Recipe not found</h1>
-				</div>
-			)}
-		</main>
+		<PageLayout title="Edit recipe">
+			<RecipeForm recipe={recipe} />
+		</PageLayout>
 	);
 }

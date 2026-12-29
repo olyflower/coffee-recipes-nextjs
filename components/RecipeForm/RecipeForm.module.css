@@ -1,0 +1,80 @@
+.form {
+	max-width: 720px;
+}
+
+.field {
+	margin-bottom: 28px;
+}
+
+.field label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.hint {
+	margin: -4px 0 10px;
+	color: var(--color-text-muted);
+}
+
+.field input[type="text"],
+.field textarea {
+	display: block;
+	width: 100%;
+	padding: 14px 16px;
+	border: 2px solid var(--color-border);
+	border-radius: 8px;
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: 1.1rem;
+	line-height: 1.5;
+}
+
+.field textarea {
+	resize: vertical;
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+	border-color: var(--color-error);
+}
+
+.field input[type="file"] {
+	max-width: 100%;
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: 1rem;
+}
+
+.field input[type="file"]::file-selector-button {
+	min-height: 44px;
+	margin-right: 16px;
+	padding: 0 18px;
+	border: 2px solid var(--color-accent);
+	border-radius: 8px;
+	background-color: transparent;
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: 1rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.error,
+.serverError {
+	margin: 8px 0 0;
+	color: var(--color-error);
+	font-weight: 500;
+}
+
+.serverError {
+	margin: 0 0 20px;
+	font-size: 1.15rem;
+}
+
+.error:empty,
+.serverError:empty {
+	display: none;
+}
