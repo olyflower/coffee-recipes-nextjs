@@ -20,7 +20,7 @@ export async function PATCH(req: NextRequest) {
 		if (!session?.user?.isAdmin) {
 			return NextResponse.json(
 				{ message: "Access denied" },
-				{ status: 403 }
+				{ status: 403 },
 			);
 		}
 
@@ -34,7 +34,7 @@ export async function PATCH(req: NextRequest) {
 		if (!id || isNaN(Number(id))) {
 			return NextResponse.json(
 				{ message: "Invalid id" },
-				{ status: 400 }
+				{ status: 400 },
 			);
 		}
 
@@ -52,21 +52,15 @@ export async function PATCH(req: NextRequest) {
 		if (!recipe) {
 			return NextResponse.json(
 				{ message: "Recipe not found" },
-				{ status: 404 }
+				{ status: 404 },
 			);
 		}
-		const useDefaultPhoto = formData.get("useDefaultPhoto") === "true";
-
 		let photoUrl = recipe.photoUrl;
 
-		if (file) {
-			if (recipe.photoUrl) {
-				const oldKey = getS3KeyFromUrl(recipe.photoUrl);
-				if (oldKey) await deleteS3Object(bucketName, oldKey);
-			}
+		const hasNewPhoto = file !== null && file.size > 0;
+
+		if (hasNewPhoto) {
 			photoUrl = await uploadFileToS3(file);
-		} else if (useDefaultPhoto) {
-			photoUrl = "/images/default.jpg";
 		}
 
 		const updatedRecipe = await prisma.coffeeRecipe.update({
@@ -79,12 +73,18 @@ export async function PATCH(req: NextRequest) {
 			},
 		});
 
+		// Delete the old photo only after the recipe points to the new one
+		if (hasNewPhoto && recipe.photoUrl) {
+			const oldKey = getS3KeyFromUrl(recipe.photoUrl);
+			if (oldKey) await deleteS3Object(bucketName, oldKey);
+		}
+
 		return NextResponse.json(updatedRecipe, { status: 200 });
 	} catch (error) {
 		console.error("Failed to update recipe:", error);
 		return NextResponse.json(
 			{ message: "Internal Server Error" },
-			{ status: 500 }
+			{ status: 500 },
 		);
 	}
 }
