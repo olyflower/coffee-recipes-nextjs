@@ -1,0 +1,91 @@
+.section {
+	background-color: var(--color-surface);
+}
+
+.container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 80px 32px;
+}
+
+.container h2 {
+	margin: 0 0 36px;
+	font-size: clamp(2.25rem, 4vw, 3rem);
+	line-height: 1.05;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 32px;
+}
+
+.photo {
+	position: relative;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+.photo img {
+	object-fit: cover;
+}
+
+.card h3 {
+	margin: 20px 0 6px;
+	font-size: 1.75rem;
+}
+
+.card:hover h3 {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+}
+
+.card p {
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	color: var(--color-text-muted);
+	font-size: 1.1rem;
+	line-height: 1.5;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+
+/* On a phone: a small photo on the left, the text on the right */
+@media (max-width: 860px) {
+	.container {
+		padding: 44px 20px 48px;
+	}
+
+	.container h2 {
+		margin-bottom: 24px;
+	}
+
+	.cards {
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+
+	.card {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.photo {
+		flex: none;
+		width: 112px;
+	}
+
+	.card h3 {
+		margin: 0 0 4px;
+		font-size: 1.4rem;
+	}
+
+	.card p {
+		font-size: 1rem;
+		line-height: 1.4;
+		-webkit-line-clamp: 2;
+	}
+}

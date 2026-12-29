@@ -1,6 +1,9 @@
 import { MetadataRoute } from "next";
 import { getRecipes } from "@/lib/services/recipesService.server";
 
+// Add new recipes to the sitemap once an hour
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl = "https://coffee-recipes-nextjs.vercel.app";
 

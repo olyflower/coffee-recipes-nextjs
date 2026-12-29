@@ -1,33 +1,24 @@
-import { CoffeeFact } from "@/lib/types";
 import { getFacts } from "@/lib/services/factsService";
 import styles from "./Facts.module.css";
 
-export default async function CoffeeFacts() {
-	let facts: CoffeeFact[] = [];
+export default async function Facts() {
+	const facts = await getFacts();
 
-	try {
-		facts = await getFacts();
-	} catch (error) {
-		console.error("Failed to fetch coffee facts:", error);
-	}
+	if (facts.length === 0) return null;
 
 	return (
-		<section className={styles.container}>
-			<h2 className={styles.title}>Interesting facts about coffee</h2>
-			{!facts || facts.length === 0 ? (
-				<p className={styles.text}>
-					There are currently no facts available
-				</p>
-			) : (
-				<div className={styles.cards}>
+		<section className={styles.section}>
+			<div className={styles.container}>
+				<h2>Good to know about coffee</h2>
+				<div className={styles.facts}>
 					{facts.map((fact) => (
-						<div key={fact.id} className={styles.card}>
-							<h3 className={styles.subtitle}>{fact.title}</h3>
-							<p className={styles.text}>{fact.description}</p>
+						<div key={fact.id}>
+							<h3>{fact.title}</h3>
+							<p>{fact.description}</p>
 						</div>
 					))}
 				</div>
-			)}
-		</section> 
+			</div>
+		</section>
 	);
 }

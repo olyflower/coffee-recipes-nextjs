@@ -1,13 +1,16 @@
 import Hero from "@/components/Hero/Hero";
-import PopularRecipes from "@/components/PopularRecipes/PopularRecipes"
-import Facts from "@/components/Facts/Facts"
+import LatestRecipes from "@/components/LatestRecipes/LatestRecipes";
+import Facts from "@/components/Facts/Facts";
+
+// Rebuild the page at most once a minute, so new recipes appear on it
+export const revalidate = 60;
 
 export default function Page() {
 	return (
-		<main>
+		<>
 			<Hero />
-			<PopularRecipes/>
-			<Facts/>
-		</main>
+			<LatestRecipes />
+			<Facts />
+		</>
 	);
 }

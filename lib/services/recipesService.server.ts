@@ -8,7 +8,7 @@ export type PaginatedRecipes = {
 	total: number;
 };
 
-export async function getPopularRecipes(limit = 3): Promise<CoffeeRecipe[]> {
+export async function getLatestRecipes(limit = 3): Promise<CoffeeRecipe[]> {
 	try {
 		return await prisma.coffeeRecipe.findMany({
 			take: limit,
