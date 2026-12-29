@@ -7,6 +7,7 @@ import {
 } from "@/lib/validators/inputValidator";
 import { uploadFileToS3 } from "@/lib/services/fileService";
 import { prisma } from "@/lib/prisma";
+import { MAX_RECIPES_PER_DAY } from "@/lib/constants/constants";
 
 export async function POST(req: NextRequest) {
 	try {
@@ -16,6 +17,22 @@ export async function POST(req: NextRequest) {
 				{ message: "User not authenticated" },
 				{ status: 401 },
 			);
+		}
+
+		if (!user.isAdmin) {
+			const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+			const recentRecipes = await prisma.coffeeRecipe.count({
+				where: { userId: user.id, createdAt: { gte: dayAgo } },
+			});
+
+			if (recentRecipes >= MAX_RECIPES_PER_DAY) {
+				return NextResponse.json(
+					{
+						message: `You can add up to ${MAX_RECIPES_PER_DAY} recipes per day. Please try again later`,
+					},
+					{ status: 429 },
+				);
+			}
 		}
 
 		const { title, description, steps, photo } = parseRecipeForm(
