@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
-import { Heart } from "lucide-react";
 
 export default function FavoriteNavButton() {
 	const { data: session } = useSession();
@@ -20,7 +19,7 @@ export default function FavoriteNavButton() {
 
 	return (
 		<Link href="/favorites" onClick={handleClick}>
-			<Heart size={20} />
+			Favorites
 		</Link>
 	);
 }

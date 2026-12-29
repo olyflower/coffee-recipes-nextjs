@@ -16,7 +16,7 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
 	const router = useRouter();
 	const [query, setQuery] = useState(initialQuery);
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		const trimmedQuery = query.trim();
 
@@ -31,17 +31,14 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
 		<form onSubmit={handleSubmit} className={styles.searchBox}>
 			<input
 				type="text"
-				placeholder="Search..."
+				placeholder="Search recipes"
+				aria-label="Search recipes"
 				value={query}
 				onChange={(e) => setQuery(e.target.value)}
 				className={styles.input}
 			/>
 			<button type="submit" className={styles.button} aria-label="Search">
-				<Search
-					size={18}
-					strokeWidth={2.5}
-					className={styles.searchIcon}
-				/>
+				<Search size={18} strokeWidth={2.5} />
 			</button>
 		</form>
 	);

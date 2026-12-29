@@ -1,138 +1,74 @@
 .header {
+	position: relative;
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
-	padding: 24px 42px;
-	max-width: 1400px;
-	margin: 0 auto;
+	gap: 28px;
 	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 24px 32px;
 }
 
-.logoBadge {
-	background-color: var(--color-white);
-	width: 48px;
-	height: 48px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border-radius: 14px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-	transition: transform 0.3s ease;
-}
-
-.logoTheme {
-	display: flex;
-	align-items: center;
-	gap: 60px;
-}
-
-@media (hover: hover) {
-	.logoContainer:hover .logoBadge {
-		transform: scale(1.05) rotate(-5deg);
-	}
-}
-
-.logoContainer:active .logoBadge {
-	transform: scale(1.05) rotate(-5deg);
-}
-
-.logoContainer {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-}
-
-.logoTitle {
-	font-family: var(--font-heading);
+.logo {
+	/* Takes all free space and pushes the rest to the right */
+	margin-right: auto;
 	font-size: 1.5rem;
-	font-weight: 700;
+	font-weight: 800;
 	white-space: nowrap;
 }
 
-.desktop {
+.desktopNav {
 	display: flex;
+	align-items: center;
 	gap: 28px;
-	align-items: center;
+	font-size: 1.1rem;
+	font-weight: 500;
 }
 
-.desktop a {
-	font-size: 0.9rem;
-	font-weight: 700;
-	color: var(--color-text);
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
+.desktopNav a {
+	padding: 8px 0;
 }
 
-.desktop a:hover {
-	color: var(--color-accent);
+.desktopNav a:hover {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+	text-decoration-thickness: 2px;
 }
 
-.links {
-	display: flex;
-	align-items: center;
-	gap: 48px;
-}
-
-.google {
-	display: flex;
-	align-items: center;
-}
-
-.mobile {
-	position: absolute;
-	right: 24px;
+.search {
+	width: 200px;
 }
 
 .searchPlaceholder {
-	width: 150px;
-	height: 36px;
-	background: var(--color-background-soft);
-	margin: 0 15px;
-	border-radius: 20px;
-	opacity: 0.5;
+	height: 44px;
+	border-radius: 8px;
+	background-color: var(--color-background-soft);
 }
 
-@media (max-width: 1100px) {
-	.desktop {
-		display: none;
-	}
-	.logoTheme {
-		gap: 80px;
-	}
+.mobileMenu {
+	display: none;
 }
 
-@media (max-width: 900px) {
-	.google {
-		display: none;
-	}
-
+/* One breakpoint for everything: the menu and the burger swap here */
+@media (max-width: 1024px) {
 	.header {
-		padding: 18px 20px;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding: 16px 20px;
 	}
 
-	.logoTitle {
-		font-size: 0.8rem;
-		letter-spacing: 0.02em;
+	.desktopNav,
+	.desktopAuth {
+		display: none;
 	}
 
-	.logoBadge {
-		width: 35px;
-		height: 35px;
-		border-radius: 12px;
+	.mobileMenu {
+		display: block;
 	}
 
-	.logoContainer {
-		gap: 4px;
-	}
-
-	.searchPlaceholder {
-		width: 36px;
-		margin: 0 5px;
-		border-radius: 50%;
-	}
-
-	.logoTheme {
-		display: flex;
-		gap: 68px;
+	/* The search moves to its own line under the logo */
+	.search {
+		order: 1;
+		width: 100%;
 	}
 }

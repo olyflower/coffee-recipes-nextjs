@@ -1,33 +1,23 @@
-"use client";
-
+import { Menu, X } from "lucide-react";
 import styles from "./ToggleButton.module.css";
 
 type ToggleButtonProps = {
+	isOpen: boolean;
 	toggleMenu: () => void;
 };
 
-export default function ToggleButton({ toggleMenu }: ToggleButtonProps) {
+export default function ToggleButton({
+	isOpen,
+	toggleMenu,
+}: ToggleButtonProps) {
 	return (
 		<button
 			className={styles.toggle}
 			onClick={toggleMenu}
-			aria-label="Toggle menu"
+			aria-expanded={isOpen}
+			aria-label={isOpen ? "Close menu" : "Open menu"}
 		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				fill="none"
-				viewBox="0 0 24 24"
-				stroke="currentColor"
-				width={35}
-				height={35}
-			>
-				<path
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					strokeWidth={1.5}
-					d="M4 6h16M4 12h16M4 18h16"
-				/>
-			</svg>
+			{isOpen ? <X size={24} /> : <Menu size={24} />}
 		</button>
 	);
 }
