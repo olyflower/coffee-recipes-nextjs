@@ -68,6 +68,7 @@ model CoffeeRecipe {
   createdAt   DateTime @default(now())
   photoUrl    String?
   order       Int?
+  layers      Json?
 
 
   userId Int?
