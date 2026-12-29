@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CoffeeRecipe } from "@/lib/types";
 import { deleteRecipe } from "@/lib/services/recipesService.client";
+import toast from "react-hot-toast";
 import styles from "./AdminRecipesList.module.css";
 
 interface Props {
@@ -21,8 +22,10 @@ export default function AdminRecipesList({ initialRecipes }: Props) {
 		try {
 			await deleteRecipe(id);
 			setRecipes((prev) => prev.filter((r) => r.id !== id));
+			toast.success("Recipe deleted");
 		} catch (err) {
 			console.error(err);
+			toast.error("Failed to delete recipe");
 		}
 	};
 

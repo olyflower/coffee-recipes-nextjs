@@ -5,56 +5,52 @@ import { deleteS3Object, getS3KeyFromUrl } from "@/lib/services/fileService";
 
 const bucketName = process.env.AWS_BUCKET_NAME!;
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(
+	_req: NextRequest,
+	{ params }: { params: Promise<{ id: string }> },
+) {
 	try {
 		const session = await getSession();
 
 		if (!session?.user?.isAdmin) {
 			return NextResponse.json(
 				{ message: "Access denied" },
-				{ status: 403 }
+				{ status: 403 },
 			);
 		}
-		const url = new URL(req.url);
-		const segments = url.pathname.split("/").filter(Boolean);
-		const idStr = segments.at(-1);
-		const id = idStr ? Number(idStr) : NaN;
 
-		if (isNaN(id)) {
+		const recipeId = Number((await params).id);
+		if (!Number.isInteger(recipeId) || recipeId <= 0) {
 			return NextResponse.json(
-				{ message: "Missing or invalid id" },
-				{ status: 400 }
+				{ message: "Invalid id" },
+				{ status: 400 },
 			);
 		}
 
-		const recipe = await prisma.coffeeRecipe.findUnique({ where: { id } });
+		const recipe = await prisma.coffeeRecipe.findUnique({
+			where: { id: recipeId },
+		});
 		if (!recipe) {
 			return NextResponse.json(
 				{ message: "Recipe not found" },
-				{ status: 404 }
+				{ status: 404 },
 			);
 		}
 
+		await prisma.coffeeRecipe.delete({ where: { id: recipeId } });
+
+		// Delete the photo only after the recipe itself is gone
 		if (recipe.photoUrl) {
 			const key = getS3KeyFromUrl(recipe.photoUrl);
-			console.log("Attempting to delete photo from S3:", {
-				recipeId: id,
-				photoUrl: recipe.photoUrl,
-				key,
-				bucket: bucketName,
-			});
-
 			if (key) await deleteS3Object(bucketName, key);
 		}
 
-		await prisma.coffeeRecipe.delete({ where: { id } });
-
 		return NextResponse.json({ message: "Deleted successfully" });
-	} catch (err) {
-		console.error("Failed to delete recipe:", err);
+	} catch (error) {
+		console.error("Failed to delete recipe:", error);
 		return NextResponse.json(
 			{ message: "Internal Server Error" },
-			{ status: 500 }
+			{ status: 500 },
 		);
 	}
 }
