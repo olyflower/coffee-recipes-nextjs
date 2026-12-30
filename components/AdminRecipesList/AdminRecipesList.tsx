@@ -2,63 +2,67 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CoffeeRecipe } from "@/lib/types";
-import { deleteRecipe } from "@/lib/services/recipesService.client";
 import toast from "react-hot-toast";
+import { deleteRecipe } from "@/lib/services/recipesService.client";
+import { CoffeeRecipe } from "@/lib/types";
 import styles from "./AdminRecipesList.module.css";
 
-interface Props {
+type AdminRecipesListProps = {
 	initialRecipes: CoffeeRecipe[];
-}
+};
 
-export default function AdminRecipesList({ initialRecipes }: Props) {
+export default function AdminRecipesList({
+	initialRecipes,
+}: AdminRecipesListProps) {
 	const [recipes, setRecipes] = useState(initialRecipes);
 
-	const handleDelete = async (id: number) => {
+	const handleDelete = async (recipe: CoffeeRecipe) => {
 		const confirmed = window.confirm(
-			"Are you sure you want to delete this recipe?",
+			`Delete "${recipe.title}"? You cannot undo this.`,
 		);
 		if (!confirmed) return;
+
 		try {
-			await deleteRecipe(id);
-			setRecipes((prev) => prev.filter((r) => r.id !== id));
+			await deleteRecipe(recipe.id);
+			setRecipes((prev) => prev.filter((r) => r.id !== recipe.id));
 			toast.success("Recipe deleted");
-		} catch (err) {
-			console.error(err);
+		} catch (error) {
+			console.error(error);
 			toast.error("Failed to delete recipe");
 		}
 	};
 
+	if (recipes.length === 0) {
+		return <p>There are no recipes yet.</p>;
+	}
+
 	return (
-		<section className={styles.container}>
-			<h1 className={styles.title}>Admin panel: recipes</h1>
-			{recipes.length === 0 ? (
-				<p>There are no recipes</p>
-			) : (
-				<ul className={styles.recipes}>
-					{recipes.map((recipe) => (
-						<li key={recipe.id} className={styles.recipe}>
-							<span>{recipe.title}</span>
-
-							<div className={styles.btns}>
-								<Link
-									href={`/admin/edit-recipe/${recipe.id}`}
-									className={`${styles.btn} ${styles.btnEdit}`}
-								>
-									Edit
-								</Link>
-
-								<button
-									className={`${styles.btn} ${styles.btnDelete}`}
-									onClick={() => handleDelete(recipe.id)}
-								>
-									Delete
-								</button>
-							</div>
-						</li>
-					))}
-				</ul>
-			)}
-		</section>
+		<ul className={styles.list}>
+			{recipes.map((recipe) => (
+				<li key={recipe.id} className={styles.item}>
+					<Link
+						href={`/recipes/${recipe.slug}`}
+						className={styles.title}
+					>
+						{recipe.title}
+					</Link>
+					<Link
+						href={`/admin/edit-recipe/${recipe.id}`}
+						className={styles.action}
+						aria-label={`Edit ${recipe.title}`}
+					>
+						Edit
+					</Link>
+					<button
+						type="button"
+						className={`${styles.action} ${styles.delete}`}
+						onClick={() => handleDelete(recipe)}
+						aria-label={`Delete ${recipe.title}`}
+					>
+						Delete
+					</button>
+				</li>
+			))}
+		</ul>
 	);
 }

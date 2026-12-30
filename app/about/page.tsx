@@ -1,81 +1,73 @@
-import Link from "next/link";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import PageLayout from "@/components/PageLayout/PageLayout";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-	title: "About Us | Coffee Recipes",
+	title: "About | Coffee Recipes",
 	description:
-		"An educational project for coffee lovers. Share your passion, discover unique brewing methods, and explore the rich culture of coffee.",
+		"A learning project for coffee lovers: recipes, drink proportions and the technologies behind the site.",
 	alternates: {
 		canonical: "/about",
 	},
 };
+
+const features = [
+	"See how much espresso, milk and foam goes into a drink",
+	"Search recipes by name",
+	"Log in with Google and save your favorites",
+	"Add your own recipes with photos",
+	"Edit and delete recipes as an admin",
+	"Switch between the light and dark theme",
+];
 
 const technologies = [
 	{ name: "Next.js", url: "https://nextjs.org/" },
 	{ name: "TypeScript", url: "https://www.typescriptlang.org/" },
 	{ name: "Prisma", url: "https://www.prisma.io/" },
 	{ name: "PostgreSQL", url: "https://www.postgresql.org/" },
+	{ name: "Supabase", url: "https://supabase.com/" },
 	{ name: "NextAuth.js", url: "https://next-auth.js.org/" },
 	{ name: "AWS S3", url: "https://aws.amazon.com/s3/" },
+	{ name: "Vitest", url: "https://vitest.dev/" },
 	{ name: "Vercel", url: "https://vercel.com/" },
-	{ name: "Supabase", url: "https://supabase.com/" },
-	{ name: "React Hot Toast", url: "https://react-hot-toast.com/" },
 ];
 
-export default function About() {
+export default function AboutPage() {
 	return (
-		<main className={styles.container}>
-			<section className={styles.hero}>
-				<h1 className={styles.title}>Coffee Recipes Project</h1>
-				<p className={styles.text}>
-					This educational project is created for those who love
-					coffee. Here you can share your passion, discover unique
-					brewing methods, and explore the rich culture of coffee.
-				</p>
-			</section>
+		<PageLayout title="About the project">
+			<p className={styles.intro}>
+				Coffee Recipes is a learning project for people who love coffee.
+				It shows what a drink is made of and how to make it at home,
+				step by step.
+			</p>
 
-			<div className={styles.cards}>
-				<div className={styles.card}>
-					<h3>What is interesting</h3>
-					<ul>
-						<li>Recipe search by title</li>
-						<li>Favorite recipes system</li>
-						<li>Users can create and view recipes</li>
-						<li>Admins can edit and delete recipes</li>
-						<li>Forms with validation (React Hook Form)</li>
-						<li>Secure Google Authentication</li>
-						<li>Toast notifications and interactive UI</li>
-						<li>Dark and Light mode</li>
-						<li>Cloud photo storage (AWS S3)</li>
-						<li>Responsive modern design</li>
-						<li>Server & Client Components architecture</li>
-					</ul>
-				</div>
-
-				<div className={styles.card}>
-					<h3>Technologies</h3>
-					<div className={styles.techStack}>
-						{technologies.map((tech) => (
-							<a
-								key={tech.name}
-								href={tech.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								className={styles.techLink}
-							>
-								{tech.name}
-							</a>
+			<div className={styles.columns}>
+				<section>
+					<h2>What you can do here</h2>
+					<ul className={styles.features}>
+						{features.map((feature) => (
+							<li key={feature}>{feature}</li>
 						))}
-					</div>
-				</div>
-			</div>
+					</ul>
+				</section>
 
-			<div className={styles.action}>
-				<Link href="/" className="btnPrimary">
-					Return to home page
-				</Link>
+				<section>
+					<h2>Built with</h2>
+					<ul className={styles.technologies}>
+						{technologies.map((technology) => (
+							<li key={technology.name}>
+								<a
+									href={technology.url}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{technology.name}
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
 			</div>
-		</main>
+		</PageLayout>
 	);
 }
