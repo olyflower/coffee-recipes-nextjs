@@ -14,9 +14,6 @@ const gabarito = Gabarito({
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://coffee-recipes-nextjs.vercel.app"),
-	alternates: {
-		canonical: "/",
-	},
 	title: "Coffee Recipes",
 	description:
 		"Website with coffee recipes for coffee lovers. Classic and unique recipes, step-by-step instructions.",
@@ -32,18 +29,22 @@ export const metadata: Metadata = {
 		apple: "/icon.svg",
 	},
 	openGraph: {
-		title: "Coffee Recipes | Classic & Unique Brews",
-		description: "Step-by-step coffee brewing guide.",
+		title: "Coffee Recipes",
+		description:
+			"See what goes into the cup and make it at home, step by step.",
 		type: "website",
-		url: "https://coffee-recipes-nextjs.vercel.app",
+		siteName: "Coffee Recipes",
 		images: [
 			{
 				url: "/og-image.png",
 				width: 1200,
 				height: 630,
-				alt: "Coffee Recipes Preview",
+				alt: "Five coffee drinks in glasses with layers of espresso, milk and foam",
 			},
 		],
+	},
+	twitter: {
+		card: "summary_large_image",
 	},
 };
 
